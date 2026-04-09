@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台风形成机制交互教学系统</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>台风形成机制交互教学系统</h1>
+      <div class="subtitle">中学地理 · 天气系统专题 · 支持 4 种成因类型对比</div>
+    </div>
+    <button class="btn" id="reset-btn">重置演示</button>
+  </header>
+
+  <div class="container">
+    <div id="main-view">
+      <div id="map"></div>
+
+      <div id="animation-panel">
+        <!-- 第一排：两个示意窗口并排 -->
+        <div class="anim-grid">
+          <div class="anim-block">
+            <div class="anim-title">侧视剖面（形成过程）</div>
+            <div class="anim-canvas" id="anim-side" aria-label="侧视剖面示意"></div>
+          </div>
+
+          <div class="anim-block">
+            <div class="anim-title">俯视旋转（风场结构）</div>
+            <div class="anim-canvas" id="anim-top" aria-label="俯视旋转示意"></div>
+          </div>
+        </div>
+
+        <!-- 第二排：图例 -->
+        <div class="anim-legend" id="anim-legend">
+          <span class="lg-item"><i class="lg-swatch sw-in"></i>低层风</span>
+          <span class="lg-item"><i class="lg-swatch sw-up"></i>上升气流</span>
+          <span class="lg-item"><i class="lg-swatch sw-out"></i>高空外流</span>
+          <span class="lg-item"><i class="lg-swatch sw-eye"></i>风眼/低压中心</span>
+        </div>
+
+        <!-- 第三排：当前演示信息 + 播放控制 -->
+        <div class="anim-info">
+          <h3 class="anim-info-title">
+            当前演示：<span id="current-type">热���辐合带型</span>
+          </h3>
+
+          <p id="anim-desc" class="anim-info-desc">
+            赤道附近东北信风与东南信风辐合，暖湿空气强烈上升，在地转偏向力作用下形成逆时针旋转的气旋系统。
+          </p>
+
+          <div class="anim-controls">
+            <button class="btn" id="play-btn">▶ 播放动画</button>
+            <button class="btn" id="pause-btn">暂停</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：控制面板 -->
+    <div id="control-panel">
+      <div class="card">
+        <h3>台风成因类型</h3>
+        <div class="type-grid">
+          <div class="type-btn active" data-type="itcz">热带辐合带型</div>
+          <div class="type-btn" data-type="ew">东风波型</div>
+          <div class="type-btn" data-type="cv">冷涡诱发型</div>
+          <div class="type-btn" data-type="ms">季风槽型</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>形成条件调节</h3>
+
+        <div class="param-row">
+          <span>海表温度</span>
+          <div>
+            <input type="range" id="sst" min="24" max="32" value="29">
+            <span id="sst-val">29</span>℃
+            <span class="status-badge status-ok" id="sst-status">✓ 满足</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span>纬度（科氏力）</span>
+          <div>
+            <input type="range" id="lat" min="0" max="30" value="15">
+            <span id="lat-val">15</span>°N
+            <span class="status-badge status-ok" id="lat-status">✓ 满足</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span>垂直风切变</span>
+          <div>
+            <input type="range" id="shear" min="0" max="25" value="8">
+            <span id="shear-val">8</span>m/s
+            <span class="status-badge status-ok" id="shear-status">✓ 满足</span>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span>初始扰动</span>
+          <div>
+            <select id="disturbance" style="padding:4px 8px;border-radius:4px">
+              <option value="strong">✓ 强（热带云团）</option>
+              <option value="medium">△ 中等</option>
+              <option value="weak">✗ 弱</option>
+            </select>
+            <span class="status-badge status-ok" id="dist-status">✓ 满足</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>四条件缺一不可</strong>：任一不满足则台风难以形成
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>教学知识点</h3>
+        <div class="tip-box" id="teaching-tip">
+          <strong>课标要求</strong>：运用示意图，说明台风等天气系统的形成过程。<br><br>
+          <strong>核心概念</strong>：<br>
+            <div class="hang">• 热带气旋：发生在热带或亚热带洋面上的低压天气系统。其中，中心附近风力达12级或以上的称为台风</div>
+            <div class="hang">• 地转偏向力：由于地球自转导致的气流偏转（北半球逆时针）</div>
+            <div class="hang">• 潜热释放：水汽凝结放热，为台风发展提供动力</div><br><br>
+          <strong>易错提醒</strong>：赤道附近因科氏力≈0，无法形成台风
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>随堂小测</h3>
+        <div style="font-size:13px;line-height:1.6">
+          <p><strong>Q</strong>：为什么台风多在夏秋季节生成？</p>
+          <button class="quiz-btn" data-answer="a">A. 海温高+水汽足+风切变小</button>
+          <button class="quiz-btn" data-answer="b">B. 副高强度最大</button>
+          <button class="quiz-btn" data-answer="c">C. 冷空气活动频繁</button>
+          <div id="quiz-result" style="margin-top:8px;font-weight:bold"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="info-bar">
+    <span>演示区域：西北太平洋（120°E-150°E, 5°N-25°N）</span>
+    <span>作者：张雯婷、谢琳粹、陈春艳 | 支持原创，请勿侵权 | 联系方式：409600435@qq.com</span>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
